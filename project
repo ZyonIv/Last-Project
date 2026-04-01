@@ -1,0 +1,125 @@
+# IT 2750 Final Project
+# 1. Password Generator
+# 2. OSINT Email and Phone Finder
+# Zyon Rice 
+# S01309604@acad.tri-c.edu
+import random
+import string
+import re
+
+
+# -----------------------------
+# PASSWORD GENERATOR FUNCTION
+# -----------------------------
+def password_generator():
+    print("\n--- Password Generator ---")
+
+    # Ask user what characters they want
+    use_upper = input("Include uppercase letters? (y/n): ").lower()
+    use_lower = input("Include lowercase letters? (y/n): ").lower()
+    use_numbers = input("Include numbers? (y/n): ").lower()
+    use_symbols = input("Include symbols? (y/n): ").lower()
+
+    characters = ""
+
+    if use_upper == "y":
+        characters += string.ascii_uppercase
+    if use_lower == "y":
+        characters += string.ascii_lowercase
+    if use_numbers == "y":
+        characters += string.digits
+    if use_symbols == "y":
+        characters += string.punctuation
+
+    # Check if user selected nothing
+    if characters == "":
+        print("You must select at least one character type.")
+        return
+
+    # Ask for password length
+    while True:
+        try:
+            length = int(input("Enter password length (minimum 8): "))
+            if length < 8:
+                print("Password must be at least 8 characters.")
+            else:
+                break
+        except ValueError:
+            print("Please enter a valid number.")
+
+    # Generate password
+    password = ""
+    for i in range(length):
+        password += random.choice(characters)
+
+    print("\nGenerated Password:")
+    print(password)
+    print()
+
+
+# -----------------------------
+# OSINT SCANNER FUNCTION
+# -----------------------------
+def osint_scanner():
+    print("\n--- OSINT Email & Phone Finder ---")
+
+    filename = input("Enter filename: ")
+
+    try:
+        with open(filename, "r") as file:
+            content = file.read()
+
+    except FileNotFoundError:
+        print("File not found. Please try again.")
+        return
+
+    # Regular expressions
+    phone_pattern = r'\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}'
+    email_pattern = r'[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+'
+
+    phones = set(re.findall(phone_pattern, content))
+    emails = set(re.findall(email_pattern, content))
+
+    print("\nPhone Numbers Found:", len(phones))
+    for phone in phones:
+        print(phone)
+
+    print("\nEmail Addresses Found:", len(emails))
+    for email in emails:
+        print(email)
+
+    total = len(phones) + len(emails)
+
+    print("\nTotal Items Found:", total)
+    print()
+
+
+# -----------------------------
+# MAIN MENU
+# -----------------------------
+def main():
+    while True:
+
+        print("\nCybersecurity Toolkit")
+        print("1. Generate Password")
+        print("2. Find Emails and Phone Numbers from File")
+        print("3. Exit")
+
+        choice = input("Enter your choice: ")
+
+        if choice == "1":
+            password_generator()
+
+        elif choice == "2":
+            osint_scanner()
+
+        elif choice == "3":
+            print("Exiting program...")
+            break
+
+        else:
+            print("Invalid choice. Please try again.")
+
+
+# Run program
+main()
